@@ -1,0 +1,8 @@
+name = "math2"
+defaultTargets = ["Math2"]
+
+[leanOptions]
+autoImplicit = false
+
+[[lean_lib]]
+name = "Math2"
