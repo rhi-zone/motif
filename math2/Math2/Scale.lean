@@ -1,5 +1,5 @@
 prelude
-import Math2.Lawful
+import Math2.Base
 
 universe u v w
 
@@ -21,8 +21,8 @@ theorem Root2.op_op (X : Root2 Ob) : Eq X.op.op X := Eq.refl X
 theorem Root2.co_co (X : Root2 Ob) : Eq X.co.co X := Eq.refl X
 theorem Root2.op_co (X : Root2 Ob) : Eq X.op.co X.co.op := Eq.refl _
 
-/-- Horizontal scaling, inverse direction: the root at one object. The one-element object
-type available here is the object's own self-equality. -/
+/-- Horizontal scaling, inverse direction: the root at one object, on the object's own
+self-equality as the one-element object type. -/
 def Root.End (R : Root Ob) (a : Ob) : Root (Eq a a) where
   Hom _ _ := R.Hom a a
   id _ := R.id a
@@ -32,3 +32,16 @@ theorem Root.End_op (R : Root Ob) (a : Ob) : Eq (R.op.End a) (R.End a).op := Eq.
 
 theorem Root.Lawful.End {R : Root Ob} (L : R.Lawful) (a : Ob) : (R.End a).Lawful :=
   ⟨fun f g h => L.assoc f g h, fun f => L.unit_l f, fun f => L.unit_r f⟩
+
+/-- The same one-object root over the free one-point type: the monoid cell. -/
+def Root.mon (R : Root Ob) (a : Ob) : Root Unit.{w} := (R.End a).reindex (fun _ => Eq.refl a)
+
+theorem Root.mon_op (R : Root Ob) (a : Ob) : Eq (R.op.mon.{u, v, w} a) (R.mon a).op := Eq.refl _
+
+theorem Root.Lawful.mon {R : Root Ob} (L : R.Lawful) (a : Ob) : (R.mon.{u, v, w} a).Lawful :=
+  (L.End a).reindex _
+
+def Root.mon_End (R : Root Ob) (a : Ob) : Fun (R.mon.{u, v, w} a) (R.End a) :=
+  Root.reindex_fun _ _
+def Root.End_mon (R : Root Ob) (a : Ob) : Fun (R.End a) (R.mon.{u, v, w} a) :=
+  ⟨fun _ => Unit.unit, fun f => f⟩

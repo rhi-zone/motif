@@ -6,9 +6,6 @@ universe u u' v
 variable {Ob : Sort u} {Ob' : Sort u'}
 
 /-- Change of value base along `Sort v → Prop`. -/
-inductive Trunc (α : Sort v) : Prop where
-  | mk : α → Trunc α
-
 def Root.trunc (R : Root Ob) : Root Ob where
   Hom a b := Trunc (R.Hom a b)
   id a := Trunc.mk (R.id a)
@@ -29,6 +26,26 @@ theorem Root.free_trunc (H : Ob → Ob → Sort v) {a b : Ob} :
     (Root.free₀ (fun a b => Trunc (H a b))).Hom a b → (Root.free H).trunc.Hom a b :=
   fun p => Path₀.rec (motive := fun x _ => Trunc (Path H a x)) (Trunc.mk Path.nil)
     (fun _ e ih => Trunc.rec (fun q => Trunc.rec (fun e' => Trunc.mk (Path.cons q e')) e) ih) p
+
+/-- Change of value base along `Prop → Sort v`. -/
+def Root.lift (R : Root.{u, 0} Ob) : Root Ob where
+  Hom a b := Lift.{0, v} (R.Hom a b)
+  id a := Lift.up (R.id a)
+  comp := fun f g => Lift.up (R.comp f.down g.down)
+
+theorem Root.lift_op (R : Root.{u, 0} Ob) : Eq R.op.lift R.lift.op := Eq.refl _
+
+theorem Root.lift_lawful (R : Root.{u, 0} Ob) : R.lift.Lawful :=
+  ⟨fun _ _ _ => Eq.refl _, fun _ => Eq.refl _, fun _ => Eq.refl _⟩
+
+/-- Round trips of the value base change: `trunc ∘ lift` is the identity on homs,
+`lift ∘ trunc` only has the unit. -/
+theorem Root.trunc_lift (R : Root.{u, 0} Ob) {a b : Ob} :
+    R.lift.trunc.Hom a b → R.Hom a b := Trunc.lift
+theorem Root.trunc_lift_inv (R : Root.{u, 0} Ob) {a b : Ob} :
+    R.Hom a b → R.lift.trunc.Hom a b := Trunc.lift_inv
+def Root.lift_trunc_unit (R : Root Ob) : Fun R R.trunc.lift :=
+  ⟨fun a => a, fun f => Lift.up (Trunc.mk f)⟩
 
 /-- Change of object base along `f`: restriction. -/
 def Root.reindex (f : Ob' → Ob) (R : Root Ob) : Root Ob' where
